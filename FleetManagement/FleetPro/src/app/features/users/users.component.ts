@@ -106,6 +106,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   roleList : any;
   isSaveButton : any;
   isUpdateButton : any;
+  role = this.localStorageData.role;
 
   modules = Object.values(AppModule);
 
@@ -322,9 +323,10 @@ export class UsersComponent implements OnInit, AfterViewInit {
       this.dataSource.paginator.firstPage();
     }
   }
-
+  asignRole: any;
   getUserData(){
-    this.apiService.list(`User/${this.tenandId}/getUser`).pipe(takeUntil(this.unsubscribe$)).subscribe((data: any) => {
+    this.asignRole = UserRole[this.role as keyof typeof UserRole];
+    this.apiService.list(`User/${this.tenandId}/getUser/${this.asignRole}`).pipe(takeUntil(this.unsubscribe$)).subscribe((data: any) => {
       this.dataSource.data = data;
       if (this.paginator) {
         this.paginator.length = data.length;

@@ -26,10 +26,10 @@ namespace FleetPro.API.Controllers
 
         }
 
-        [HttpGet("getUser")]
-        public async Task<List<userDatasDto>> Get(Guid tenantId)
+        [HttpGet("getUser/{RoleId}")]
+        public async Task<List<userDatasDto>> Get(Guid tenantId, int RoleId)
         {
-            return await userRepository.getAllUser(tenantId);
+            return await userRepository.getAllUser(tenantId, RoleId);
         }
 
         [HttpPost("SaveUser")]

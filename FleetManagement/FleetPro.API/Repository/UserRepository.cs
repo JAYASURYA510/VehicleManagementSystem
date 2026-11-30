@@ -22,12 +22,20 @@ namespace FleetPro.API.Repository
             this.mapper = mapper;   
         }
 
-        public async Task<List<userDatasDto>> getAllUser(Guid tenantId)
+        public async Task<List<userDatasDto>> getAllUser(Guid tenantId, int RoleId)
         {
             try
             {
                 var userDatas = new List<userDatasDto>();
-                var getUser = await context.UserMaster.Where(x => x.TenantId == tenantId).AsNoTracking().ToListAsync();
+                var getUser = new List<UserMst>();
+                if (RoleId == 2)
+                {
+                    getUser = await context.UserMaster.Where(x => x.TenantId == tenantId && x.role > RoleId).AsNoTracking().ToListAsync();
+                }
+                else
+                {
+                    getUser = await context.UserMaster.Where(x => x.TenantId == tenantId).AsNoTracking().ToListAsync();
+                }
 
                 foreach (var item in getUser)
                 {
