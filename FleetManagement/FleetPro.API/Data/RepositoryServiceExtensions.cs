@@ -2,10 +2,12 @@
 using FleetPro.API.IRepository;
 using FleetPro.API.IRepository.IDailyTracking;
 using FleetPro.API.IRepository.IImageAttachment;
+using FleetPro.API.IRepository.IReports;
 using FleetPro.API.IRepository.ITenant;
 using FleetPro.API.Repository;
 using FleetPro.API.Repository.DailyTracking;
 using FleetPro.API.Repository.ImageAttachmentFolder;
+using FleetPro.API.Repository.Reports;
 using FleetPro.API.Repository.TenantServ;
 
 namespace FleetPro.API.Data
@@ -26,6 +28,7 @@ namespace FleetPro.API.Data
             services.AddScoped<IPasswordService, PasswordService>();
             services.AddScoped<ISettingRepository, SettingRepository>();
             services.AddScoped<IAdvanceSalaryRepository, AdvanceSalaryRepository>();
+            services.AddScoped<IReportsRepository, ReportsRepository>();
             return services;
         }
     }
