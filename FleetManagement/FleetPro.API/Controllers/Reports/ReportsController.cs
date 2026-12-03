@@ -1,4 +1,4 @@
-﻿using FleetPro.API.DTOs;
+using FleetPro.API.DTOs;
 using FleetPro.API.IRepository.IReports;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -68,6 +68,40 @@ namespace FleetPro.API.Controllers.Reports
                     totalSalary = result.TotalSalaryAmount,
                     totalRecords = result.TotalRecords,
                     data = result.Records
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
+
+        [HttpPost("getDashboardReport")]
+        public async Task<IActionResult> GetDashboardReport(Guid tenantId, [FromBody] DashboardReportRequestDto? request)
+        {
+            try
+            {
+                var result = await ReportsRepository.GetDashboardReportAsync(tenantId, request ?? new DashboardReportRequestDto());
+                return Ok(new
+                {
+                    success = true,
+                    message = "Dashboard report retrieved successfully.",
+                    totalVehicles = result.TotalVehicles,
+                    activeVehicles = result.ActiveVehicles,
+                    totalSpend = result.TotalSpend,
+                    totalReturns = result.TotalReturns,
+                    netProfit = result.NetProfit,
+                    totalDieselLitres = result.TotalDieselLitres,
+                    averageMileage = result.AverageMileage,
+                    totalRecords = result.TotalRecords,
+                    financialTrend = result.FinancialTrend,
+                    profitDistribution = result.ProfitDistribution,
+                    vehicleSummaries = result.VehicleSummaries,
+                    // data = result.VehicleSummaries
                 });
             }
             catch (Exception ex)

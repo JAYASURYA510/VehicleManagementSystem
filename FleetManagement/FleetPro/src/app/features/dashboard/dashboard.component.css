@@ -4,6 +4,26 @@
   color: var(--text-muted);
 }
 
+.summary-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.summary-pill {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.summary-pill strong {
+  color: var(--accent);
+}
+
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -33,6 +53,7 @@
   font-size: 1.1rem;
   background: var(--accent-soft);
   color: var(--accent);
+  flex-shrink: 0;
 }
 
 .kpi-card.spend { border-left-color: #ef4444; }
@@ -46,7 +67,12 @@
 .kpi-card.mileage { border-left-color: #7e3285; }
 .kpi-card.mileage .kpi-icon { background: #f5e8f6; color: #7e3285; }
 
-.kpi-label { font-size: 0.85rem; color: var(--text-muted); display: block; }
+.kpi-label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  display: block;
+}
+
 .kpi-value {
   font-size: 1.5rem;
   font-weight: 700;
@@ -55,6 +81,9 @@
   letter-spacing: -0.02em;
 }
 
+.kpi-value.text-success { color: var(--success); }
+.kpi-value.text-danger { color: var(--danger); }
+
 .charts-grid {
   display: grid;
   grid-template-columns: 2fr 1fr;
@@ -62,11 +91,16 @@
   margin-bottom: 1.5rem;
 }
 
-.chart-card h3 {
+.chart-card h3,
+.card h3 {
   margin: 0 0 1rem;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--text-primary);
+}
+
+.card-toolbar h3 {
+  margin: 0;
 }
 
 .chart-wrap {
@@ -74,11 +108,29 @@
   position: relative;
 }
 
-.card h3 {
-  margin: 0 0 1rem;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--text-primary);
+.chart-empty {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  background: #fafafa;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+}
+
+.custom-table th {
+  background: #f0eeee;
+  color: #7e3285;
+  padding: 12px;
+  font-weight: bolder;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.custom-table td {
+  white-space: nowrap;
 }
 
 @media (max-width: 1200px) {

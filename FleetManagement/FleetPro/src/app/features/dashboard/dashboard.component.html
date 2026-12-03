@@ -3,28 +3,51 @@
     <h1>Dashboard</h1>
     <p class="subtitle">Consolidated overview of fleet activities</p>
   </div>
+  @if (summary(); as s) {
+    <div class="summary-pills">
+      <span class="summary-pill">
+        Active Vehicles: <strong>{{ s.activeVehicles }} / {{ s.totalVehicles }}</strong>
+      </span>
+    </div>
+  }
 </div>
 
-<div class="filter-panel">
+<div [formGroup]="filterForm" class="filter-panel">
   <div class="form-group">
     <label>Vehicle</label>
-    <select [(ngModel)]="filterVehicleId">
-      <option value="">All Vehicles</option>
-      @for (v of vehicles(); track v.id) {
-        <option [value]="v.id">{{ v.registrationNumber }}</option>
-      }
-    </select>
+    <ngx-select
+      formControlName="vehicleId"
+      [items]="vehicleList || []"
+      optionValueField="vehicleId"
+      optionTextField="registrationNumber"
+      placeholder="All Vehicles"
+      [allowClear]="true">
+    </ngx-select>
   </div>
+
   <div class="form-group">
-    <label>From</label>
-    <input type="date" [(ngModel)]="filterFrom" />
+    <label>From Date</label>
+    <app-datetime-picker
+      formControlName="fromDate"
+      pickerType="calendar"
+      placeholder="dd-mm-yyyy">
+    </app-datetime-picker>
   </div>
+
   <div class="form-group">
-    <label>To</label>
-    <input type="date" [(ngModel)]="filterTo" />
+    <label>To Date</label>
+    <app-datetime-picker
+      formControlName="toDate"
+      pickerType="calendar"
+      placeholder="dd-mm-yyyy"
+      [minDate]="selectedFromDate"
+      [disabled]="!selectedFromDate">
+    </app-datetime-picker>
   </div>
-  <button class="btn btn-primary" (click)="applyFilter()">
-   🔍︎ Search</button>
+
+  <button type="button" class="btn btn-primary btn-blue filter-btn" (click)="applyFilter()">
+    Search
+  </button>
 </div>
 
 @if (loading()) {
@@ -74,52 +97,174 @@
     <div class="card chart-card">
       <h3>Financial Trends (Spend vs Returns vs Profit)</h3>
       <div class="chart-wrap">
-        <canvas #trendChart></canvas>
+        @if (hasTrendData()) {
+          <canvas #trendChart></canvas>
+        } @else {
+          <div class="chart-empty">No financial trend data for selected filters</div>
+        }
       </div>
     </div>
     <div class="card chart-card chart-sm">
       <h3>Vehicle Profitability Distribution</h3>
       <div class="chart-wrap">
-        <canvas #profitChart></canvas>
+        @if (hasProfitData()) {
+          <canvas #profitChart></canvas>
+        } @else {
+          <div class="chart-empty">No profitability data for selected filters</div>
+        }
       </div>
     </div>
   </div>
 
   <div class="card">
-    <h3>Vehicle Aggregates Overview</h3>
+    <div class="card-toolbar">
+      <h3>Vehicle Aggregates Overview</h3>
+    </div>
+
     <div class="table-responsive">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Vehicle</th>
-            <th>Driver</th>
-            <th>Diesel</th>
-            <th>Toll</th>
-            <th>Workshop</th>
-            <th>Returns</th>
-            <th>Net Profit</th>
-            <th>Mileage</th>
+      <div class="mat-elevation-z2">
+        <table mat-table [dataSource]="dataSource" class="custom-table" matSort>
+
+          <ng-container matColumnDef="serialNo">
+            <th mat-header-cell *matHeaderCellDef>S.No</th>
+            <td mat-cell *matCellDef="let v; let i = index">
+              {{ (paginator?.pageIndex || 0) * pageSize + i + 1 }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="registrationNumber">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Vehicle</th>
+            <td mat-cell *matCellDef="let v">
+              <strong>{{ v.registrationNumber || '-' }}</strong>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="driverName">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Driver</th>
+            <td mat-cell *matCellDef="let v">{{ v.driverName || '-' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="tripCount">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Trips</th>
+            <td mat-cell *matCellDef="let v">{{ v.tripCount ?? 0 }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="totalDiesel">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Diesel</th>
+            <td mat-cell *matCellDef="let v">
+              {{ (v.totalDiesel ?? 0) | currency:'INR':'symbol':'1.0-0' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="totalToll">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Toll</th>
+            <td mat-cell *matCellDef="let v">
+              {{ (v.totalToll ?? 0) | currency:'INR':'symbol':'1.0-0' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="totalWorkshop">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Workshop</th>
+            <td mat-cell *matCellDef="let v">
+              {{ (v.totalWorkshop ?? 0) | currency:'INR':'symbol':'1.0-0' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="totalSpend">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Total Spend</th>
+            <td mat-cell *matCellDef="let v">
+              {{ (v.totalSpend ?? 0) | currency:'INR':'symbol':'1.0-0' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="totalReturns">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Returns</th>
+            <td mat-cell *matCellDef="let v">
+              {{ (v.totalReturns ?? 0) | currency:'INR':'symbol':'1.0-0' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="netProfit">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Net Profit</th>
+            <td mat-cell *matCellDef="let v"
+                [class.text-success]="v.netProfit >= 0"
+                [class.text-danger]="v.netProfit < 0">
+              {{ (v.netProfit ?? 0) | currency:'INR':'symbol':'1.0-0' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="averageMileage">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Mileage</th>
+            <td mat-cell *matCellDef="let v">
+              {{ (v.averageMileage ?? 0) | number:'1.2-2' }} KM/L
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td [attr.colspan]="displayedColumns.length" class="empty">
+              No vehicle data for selected filters
+            </td>
           </tr>
-        </thead>
-        <tbody>
-          @for (v of s.vehicleSummaries; track v.vehicleId) {
-            <tr>
-              <td><strong>{{ v.registrationNumber }}</strong></td>
-              <td>{{ v.driverName }}</td>
-              <td>{{ v.totalDiesel | currency:'INR':'symbol':'1.0-0' }}</td>
-              <td>{{ v.totalToll | currency:'INR':'symbol':'1.0-0' }}</td>
-              <td>{{ v.totalWorkshop | currency:'INR':'symbol':'1.0-0' }}</td>
-              <td>{{ v.totalReturns | currency:'INR':'symbol':'1.0-0' }}</td>
-              <td [class.text-success]="v.netProfit >= 0" [class.text-danger]="v.netProfit < 0">
-                {{ v.netProfit | currency:'INR':'symbol':'1.0-0' }}
-              </td>
-              <td>{{ v.averageMileage | number:'1.2-2' }} KM/L</td>
-            </tr>
-          } @empty {
-            <tr><td colspan="8" class="empty">No vehicle data for selected filters</td></tr>
-          }
-        </tbody>
-      </table>
+        </table>
+
+        <div class="custom-paginator">
+          <div class="page-size">
+            <span>Item per page :</span>
+            <mat-form-field appearance="fill" class="page-size-select">
+              <mat-select
+                [value]="pageSize || 10"
+                [placeholder]="(pageSize || 10).toString()"
+                (selectionChange)="changePageSize($event.value)">
+                @for (size of [5, 10, 20, 50]; track size) {
+                  <mat-option [value]="size">{{ size }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <div class="page-info">
+            Showing {{ startRecord }} - {{ endRecord }} of {{ totalRecords }}
+          </div>
+
+          <div class="page-nav">
+            <button
+              mat-icon-button
+              (click)="firstPage()"
+              [disabled]="!paginator || paginator.pageIndex === 0">
+              <mat-icon>first_page</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              (click)="previousPage()"
+              [disabled]="!paginator || paginator.pageIndex === 0">
+              <mat-icon>chevron_left</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              (click)="nextPage()"
+              [disabled]="!paginator || paginator.pageIndex >= totalPages - 1">
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              (click)="lastPage()"
+              [disabled]="!paginator || paginator.pageIndex >= totalPages - 1">
+              <mat-icon>last_page</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <mat-paginator
+          #paginator
+          [length]="totalRecords"
+          [pageSize]="pageSize"
+          [pageSizeOptions]="[5, 10, 20, 50]"
+          style="display: none">
+        </mat-paginator>
+      </div>
     </div>
   </div>
 }

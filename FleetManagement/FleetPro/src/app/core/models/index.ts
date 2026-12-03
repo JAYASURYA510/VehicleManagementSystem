@@ -205,6 +205,8 @@ export interface ProfitRecord {
 }
 
 export interface DashboardSummary {
+  success?: boolean;
+  message?: string;
   totalVehicles: number;
   activeVehicles: number;
   totalSpend: number;
@@ -212,6 +214,7 @@ export interface DashboardSummary {
   netProfit: number;
   totalDieselLitres: number;
   averageMileage: number;
+  totalRecords?: number;
   financialTrend: FinancialTrendPoint[];
   profitDistribution: ProfitDistribution[];
   vehicleSummaries: VehicleSummary[];
@@ -241,7 +244,7 @@ export interface DailyRecordListItem {
 }
 
 export interface VehicleSummary {
-  vehicleId: number;
+  vehicleId: string | number;
   registrationNumber: string;
   driverName: string;
   totalDiesel: number;
@@ -251,11 +254,13 @@ export interface VehicleSummary {
   totalTyre: number;
   totalSalary: number;
   totalRTO: number;
+  totalOther?: number;
   totalSpend: number;
   totalReturns: number;
   netProfit: number;
   totalDieselLitres: number;
   averageMileage: number;
+  tripCount?: number;
 }
 
 export interface NavItem {
